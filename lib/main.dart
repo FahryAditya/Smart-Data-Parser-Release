@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:io';
@@ -15,7 +13,11 @@ class Student {
   String jurusan;
   String sekolah;
 
-  Student({required this.nama, required this.kelas, required this.jurusan, required this.sekolah});
+  Student(
+      {required this.nama,
+      required this.kelas,
+      required this.jurusan,
+      required this.sekolah});
 
   Map<String, dynamic> toJson() => {
         'nama': nama,
@@ -42,7 +44,11 @@ const String kesehatan = 'SMK Kesehatan Airlangga';
 /// NOTE: pastikan tidak ada leading/trailing space pada nama jurusan
 const Map<String, List<String>> kJurusanBySekolah = {
   airlangga: ['PPLG', 'AKL', 'MPLB', 'TJKT', 'DKV'],
-  kesehatan: ['FKK', 'AKC', 'TLM', ], // jika ada jurusan overlapping, sesuaikan prioritas
+  kesehatan: [
+    'FKK',
+    'AKC',
+    'TLM',
+  ], // jika ada jurusan overlapping, sesuaikan prioritas
 };
 
 const List<String> kKelas = ['10', '11', '12'];
@@ -81,7 +87,8 @@ class DataParserScreen extends StatefulWidget {
   State<DataParserScreen> createState() => _DataParserScreenState();
 }
 
-class _DataParserScreenState extends State<DataParserScreen> with TickerProviderStateMixin {
+class _DataParserScreenState extends State<DataParserScreen>
+    with TickerProviderStateMixin {
   // Data State
   List<Student> _studentData = [];
   final TextEditingController _autoInputController = TextEditingController();
@@ -103,7 +110,7 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
   late AnimationController _entranceController;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
-  
+
   // ANIMATION: Controller untuk visual feedback saat refresh data
   late AnimationController _refreshFeedbackController;
 
@@ -120,20 +127,21 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
       duration: const Duration(milliseconds: 800),
     );
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3), 
+      begin: const Offset(0, 0.3),
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _entranceController,
-      curve: Curves.easeOutCubic, 
+      curve: Curves.easeOutCubic,
     ));
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(_entranceController);
+    _fadeAnimation =
+        Tween<double>(begin: 0.0, end: 1.0).animate(_entranceController);
 
     _refreshFeedbackController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
 
-    _loadData(); 
+    _loadData();
   }
 
   @override
@@ -181,7 +189,7 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         _entranceController.forward(from: 0.0);
         return;
       }
-      
+
       final List<dynamic> jsonList = jsonDecode(contents);
       final List<Student> loadedData = jsonList
           .map((json) => Student.fromJson(json as Map<String, dynamic>))
@@ -191,12 +199,11 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         _studentData = loadedData;
         _updateStatistics();
       });
-      
+
       _entranceController.forward(from: 0.0);
       _refreshFeedbackController.forward(from: 0.0).then((_) {
         _refreshFeedbackController.reverse();
       });
-      
     } catch (e) {
       // Tampilkan pesan user-friendly
       _showErrorSnackbar('Selamay Datang Di Smart Data ');
@@ -249,14 +256,16 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
   /// Memproses Input Otomatis (mendukung multi-line -> multiple matches)
   void _processAutomaticInput() async {
     if (_isProcessing) return;
-    
+
     final text = _autoInputController.text.trim();
     if (text.isEmpty) {
       _showErrorSnackbar('Masukkan teks untuk diproses.');
       return;
     }
 
-    setState(() { _isProcessing = true; });
+    setState(() {
+      _isProcessing = true;
+    });
     _processButtonController.repeat();
 
     // tunggu sejenak agar animasi terlihat
@@ -271,9 +280,12 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
 
     final matches = regex.allMatches(text).toList();
     if (matches.isEmpty) {
-      _showErrorSnackbar('Format input tidak valid. Gunakan: [Nama] kelas [10/11/12] [Jurusan]');
+      _showErrorSnackbar(
+          'Format input tidak valid. Gunakan: [Nama] kelas [10/11/12] [Jurusan]');
       _processButtonController.stop();
-      setState(() { _isProcessing = false; });
+      setState(() {
+        _isProcessing = false;
+      });
       return;
     }
 
@@ -288,7 +300,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
       final sekolah = _findSekolahForJurusan(jurusan);
 
       if (sekolah != null) {
-        final newStudent = Student(nama: nama, kelas: kelas, jurusan: jurusan, sekolah: sekolah);
+        final newStudent = Student(
+            nama: nama, kelas: kelas, jurusan: jurusan, sekolah: sekolah);
         setState(() {
           _studentData.add(newStudent);
         });
@@ -304,7 +317,9 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     _updateStatistics();
 
     _processButtonController.stop();
-    setState(() { _isProcessing = false; });
+    setState(() {
+      _isProcessing = false;
+    });
 
     if (added > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -312,13 +327,17 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
       );
     }
     if (unknownJurusan > 0) {
-      _showErrorSnackbar('$unknownJurusan baris memiliki jurusan yang tidak dikenali.');
+      _showErrorSnackbar(
+          '$unknownJurusan baris memiliki jurusan yang tidak dikenali.');
     }
   }
 
   /// Menambah data siswa dari Input Manual
   void _addManualInput() {
-    if (_manualNamaController.text.isEmpty || _selectedSekolah == null || _selectedJurusan == null || _selectedKelas == null) {
+    if (_manualNamaController.text.isEmpty ||
+        _selectedSekolah == null ||
+        _selectedJurusan == null ||
+        _selectedKelas == null) {
       _showErrorSnackbar('Semua kolom manual harus diisi.');
       return;
     }
@@ -338,9 +357,11 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
       _selectedKelas = null;
       _updateStatistics();
     });
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Siswa ${newStudent.nama} berhasil ditambahkan secara manual!')),
+      SnackBar(
+          content: Text(
+              'Siswa ${newStudent.nama} berhasil ditambahkan secara manual!')),
     );
   }
 
@@ -351,7 +372,9 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         title: const Text('Konfirmasi Hapus'),
         content: const Text('Yakin ingin menghapus SEMUA data siswa?'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Batal')),
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('Hapus', style: TextStyle(color: Colors.red))),
@@ -395,7 +418,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     for (var student in filteredData) {
       grouped.putIfAbsent(student.sekolah, () => {});
       grouped[student.sekolah]!.putIfAbsent(student.jurusan, () => {});
-      grouped[student.sekolah]![student.jurusan]!.putIfAbsent(student.kelas, () => []);
+      grouped[student.sekolah]![student.jurusan]!
+          .putIfAbsent(student.kelas, () => []);
       grouped[student.sekolah]![student.jurusan]![student.kelas]!.add(student);
     }
     return grouped;
@@ -416,7 +440,7 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         backgroundColor: kBackgroundColor,
         elevation: 0,
       ),
-      body: FadeTransition( 
+      body: FadeTransition(
         opacity: _fadeAnimation,
         child: SlideTransition(
           position: _slideAnimation,
@@ -435,7 +459,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
                 AnimatedBuilder(
                   animation: _refreshFeedbackController,
                   builder: (context, child) {
-                    final double opacity = 1.0 - _refreshFeedbackController.value;
+                    final double opacity =
+                        1.0 - _refreshFeedbackController.value;
                     return Opacity(
                       opacity: opacity.clamp(0.5, 1.0),
                       child: child,
@@ -453,7 +478,7 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
       floatingActionButton: _buildProcessFAB(),
     );
   }
-  
+
   Widget _buildProcessFAB() {
     return AnimatedBuilder(
       animation: _processButtonController,
@@ -493,8 +518,10 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
               minLines: 1,
               maxLines: 8,
               decoration: const InputDecoration(
-                hintText: 'Contoh:\nRina Safitri kelas 10 PPLG\nBudi kelas 11 MPLB',
-                border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
+                hintText:
+                    'Contoh:\nRina Safitri kelas 10 PPLG\nBudi kelas 11 MPLB',
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(10))),
                 isDense: true,
               ),
             ),
@@ -505,7 +532,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
   }
 
   Widget _buildManualInputCard() {
-    List<String> availableJurusan = _selectedSekolah != null && kJurusanBySekolah.containsKey(_selectedSekolah)
+    List<String> availableJurusan = _selectedSekolah != null &&
+            kJurusanBySekolah.containsKey(_selectedSekolah)
         ? kJurusanBySekolah[_selectedSekolah]!
         : [];
 
@@ -517,17 +545,29 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Input Manual', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Input Manual',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             TextField(
               controller: _manualNamaController,
-              decoration: const InputDecoration(labelText: 'Nama Siswa', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))), isDense: true),
+              decoration: const InputDecoration(
+                  labelText: 'Nama Siswa',
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10))),
+                  isDense: true),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               value: _selectedSekolah,
-              decoration: const InputDecoration(labelText: 'Sekolah', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))), isDense: true),
-              items: [airlangga, kesehatan].map((String value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+              decoration: const InputDecoration(
+                  labelText: 'Sekolah',
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10))),
+                  isDense: true),
+              items: [airlangga, kesehatan]
+                  .map((String value) => DropdownMenuItem<String>(
+                      value: value, child: Text(value)))
+                  .toList(),
               onChanged: (String? newValue) {
                 setState(() {
                   _selectedSekolah = newValue;
@@ -538,9 +578,18 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               value: _selectedJurusan,
-              decoration: const InputDecoration(labelText: 'Jurusan', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))), isDense: true),
-              items: availableJurusan.map((String value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
-              onChanged: availableJurusan.isEmpty ? null : (String? newValue) {
+              decoration: const InputDecoration(
+                  labelText: 'Jurusan',
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10))),
+                  isDense: true),
+              items: availableJurusan
+                  .map((String value) => DropdownMenuItem<String>(
+                      value: value, child: Text(value)))
+                  .toList(),
+              onChanged: availableJurusan.isEmpty
+                  ? null
+                  : (String? newValue) {
                       setState(() {
                         _selectedJurusan = newValue;
                       });
@@ -549,8 +598,15 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               value: _selectedKelas,
-              decoration: const InputDecoration(labelText: 'Kelas', border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))), isDense: true),
-              items: kKelas.map((String value) => DropdownMenuItem<String>(value: value, child: Text(value))).toList(),
+              decoration: const InputDecoration(
+                  labelText: 'Kelas',
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(10))),
+                  isDense: true),
+              items: kKelas
+                  .map((String value) => DropdownMenuItem<String>(
+                      value: value, child: Text(value)))
+                  .toList(),
               onChanged: (String? newValue) {
                 setState(() {
                   _selectedKelas = newValue;
@@ -566,7 +622,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
                 minimumSize: const Size.fromHeight(40),
                 backgroundColor: kKesehatanColor,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ],
@@ -575,7 +632,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     );
   }
 
-  Widget _buildActionButton(IconData icon, String label, VoidCallback onPressed, Color color) {
+  Widget _buildActionButton(
+      IconData icon, String label, VoidCallback onPressed, Color color) {
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon),
@@ -593,16 +651,23 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        Expanded(child: _buildActionButton(Icons.save, 'Simpan', _saveData, Colors.indigo)),
+        Expanded(
+            child: _buildActionButton(
+                Icons.save, 'Simpan', _saveData, Colors.indigo)),
         const SizedBox(width: 8),
-        Expanded(child: _buildActionButton(Icons.refresh, 'Segarkan', _loadData, Colors.orange)),
+        Expanded(
+            child: _buildActionButton(
+                Icons.refresh, 'Segarkan', _loadData, Colors.orange)),
         const SizedBox(width: 8),
-        Expanded(child: _buildActionButton(Icons.delete_forever, 'Hapus', _clearAllData, Colors.red)),
+        Expanded(
+            child: _buildActionButton(
+                Icons.delete_forever, 'Hapus', _clearAllData, Colors.red)),
         const SizedBox(width: 8),
         // Tombol uji coba: muat 40 data
         SizedBox(
           width: 150,
-          child: _buildActionButton(Icons.bolt, 'Coming Soon', _loadDummyData, Colors.purple),
+          child: _buildActionButton(
+              Icons.bolt, 'Coming Soon', _loadDummyData, Colors.purple),
         ),
       ],
     );
@@ -619,7 +684,7 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
           isDense: true,
         ),
         onChanged: (value) {
-          setState(() { 
+          setState(() {
             _searchQuery = value;
           });
         },
@@ -639,9 +704,11 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     );
   }
 
-  Widget _buildHierarchyTable(Map<String, Map<String, Map<String, List<Student>>>> groupedData) {
+  Widget _buildHierarchyTable(
+      Map<String, Map<String, Map<String, List<Student>>>> groupedData) {
     if (_studentData.isEmpty && _searchQuery.isEmpty) {
-      return const Center(child: Text('Belum ada data siswa. Silakan masukkan data.'));
+      return const Center(
+          child: Text('Belum ada data siswa. Silakan masukkan data.'));
     }
 
     return Card(
@@ -657,8 +724,11 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
             final sekolah = groupedData.keys.elementAt(index);
             final jurusanData = groupedData[sekolah]!;
             final isAirlangga = sekolah == airlangga;
-            final schoolColor = isAirlangga ? kAirlanggaColor.withOpacity(0.1) : kKesehatanColor.withOpacity(0.1);
-            final schoolAccentColor = isAirlangga ? kAirlanggaColor : kKesehatanColor;
+            final schoolColor = isAirlangga
+                ? kAirlanggaColor.withOpacity(0.1)
+                : kKesehatanColor.withOpacity(0.1);
+            final schoolAccentColor =
+                isAirlangga ? kAirlanggaColor : kKesehatanColor;
 
             return AnimatedContainer(
               duration: const Duration(milliseconds: 300),
@@ -674,13 +744,18 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
                 key: PageStorageKey<String>(sekolah),
                 title: Text(
                   sekolah,
-                  style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 16, color: schoolAccentColor),
+                  style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: schoolAccentColor),
                 ),
-                tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                tilePadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 children: [
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (Widget child, Animation<double> animation) {
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) {
                       return FadeTransition(opacity: animation, child: child);
                     },
                     child: Column(
@@ -691,10 +766,14 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
                         final kelasData = entryJurusan.value;
 
                         return Padding(
-                          padding: const EdgeInsets.only(left: 8.0, top: 4, bottom: 4),
+                          padding: const EdgeInsets.only(
+                              left: 8.0, top: 4, bottom: 4),
                           child: ExpansionTile(
                             key: PageStorageKey<String>('$sekolah-$jurusan'),
-                            title: Text('├── $jurusan (${_countStudentsInJurusan(kelasData)} Siswa)', style: const TextStyle(fontWeight: FontWeight.w600)),
+                            title: Text(
+                                '├── $jurusan (${_countStudentsInJurusan(kelasData)} Siswa)',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                             children: kelasData.entries.map((entryKelas) {
                               final kelas = entryKelas.key;
                               final students = entryKelas.value;
@@ -702,13 +781,21 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
                               return Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: ExpansionTile(
-                                  key: PageStorageKey<String>('$sekolah-$jurusan-$kelas'),
-                                  title: Text('├── Kelas $kelas (${students.length} Siswa)', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                  key: PageStorageKey<String>(
+                                      '$sekolah-$jurusan-$kelas'),
+                                  title: Text(
+                                      '├── Kelas $kelas (${students.length} Siswa)',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w500)),
                                   children: students.map((student) {
                                     return ListTile(
-                                      leading: Icon(Icons.person, size: 16, color: schoolAccentColor),
-                                      title: Text('├── ${student.nama}', style: TextStyle(color: Colors.grey[700])),
-                                      contentPadding: const EdgeInsets.only(left: 50, right: 16),
+                                      leading: Icon(Icons.person,
+                                          size: 16, color: schoolAccentColor),
+                                      title: Text('├── ${student.nama}',
+                                          style: TextStyle(
+                                              color: Colors.grey[700])),
+                                      contentPadding: const EdgeInsets.only(
+                                          left: 50, right: 16),
                                       dense: true,
                                     );
                                   }).toList(),
@@ -732,22 +819,25 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
   int _countStudentsInJurusan(Map<String, List<Student>> kelasData) {
     return kelasData.values.fold(0, (sum, list) => sum + list.length);
   }
-  
+
   void _showErrorSnackbar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: Colors.redAccent, behavior: SnackBarBehavior.floating),
+      SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating),
     );
   }
 
   // --- Fungsi uji coba: muat 40 data contoh sekaligus ---
   void _loadDummyData() {
-    const dummyInputs = [
-      
-    ];
+    const dummyInputs = [];
 
     int added = 0;
     for (var input in dummyInputs) {
-      final regex = RegExp(r'([\w\s.\-]+?)\s+kelas\s+(10|11|12)\s+([A-Za-z0-9]+)', caseSensitive: false);
+      final regex = RegExp(
+          r'([\w\s.\-]+?)\s+kelas\s+(10|11|12)\s+([A-Za-z0-9]+)',
+          caseSensitive: false);
       final match = regex.firstMatch(input);
       if (match != null) {
         final nama = match.group(1)!.trim();
@@ -755,7 +845,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
         final jurusan = match.group(3)!.toUpperCase().trim();
         final sekolah = _findSekolahForJurusan(jurusan);
         if (sekolah != null) {
-          _studentData.add(Student(nama: nama, kelas: kelas, jurusan: jurusan, sekolah: sekolah));
+          _studentData.add(Student(
+              nama: nama, kelas: kelas, jurusan: jurusan, sekolah: sekolah));
           added++;
         }
       }
@@ -766,7 +857,8 @@ class _DataParserScreenState extends State<DataParserScreen> with TickerProvider
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('✅ Sampai jumpa di Update Smart Data Parser V3.1')),
+      SnackBar(
+          content: Text('✅ Sampai jumpa di Update Smart Data Parser V3.1')),
     );
   }
 }
